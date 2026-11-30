@@ -37,7 +37,7 @@ function each(st, fn) {
 export const records = {
   async all() {
     const out = [];
-    try { await each('rec', (k, v) => out.push(v)); } catch { /* 저장소를 못 쓰면 빈 목록 */ }
+    try { await each('rec', (k, v) => out.push(v)); this.blocked = false; } catch { this.blocked = true; }
     return out.sort((a, b) => b.updated - a.updated);
   },
   async get(id) { try { return await tx('rec', 'readonly', (s) => s.get(id)); } catch { return null; } },

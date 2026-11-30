@@ -124,7 +124,7 @@ function lines(text) {
 }
 
 export function detect(text) {
-  const t = String(text || '');
+  const t = lines(text).join('\n');
   if (/잠시 역할극 중단/.test(t) && /\[출력\]/.test(t)) return 'prompt';
   if (/^\s*#?\s*알림\s*[:：]/m.test(t) && /^\s*\d{1,2}:\d{2}\s+[^:：]*\|/m.test(t)) return 'alert';
   if (/^\s*(나|상대|시작일|상태메시지|친구)\s*[:：]/m.test(t) && (t.match(/^\s*친구\s*[:：]/gm) || []).length >= 2) return 'profile';
@@ -184,9 +184,15 @@ export function parseRooms(text, kind) {
     if (d) { date = `${String(d[2]).padStart(2, '0')}.${String(d[3]).padStart(2, '0')}`; last = null; continue; }
     if (!room) continue;
     const isAlert = kind === 'alert' || room.alert;
-    const tm = line.match(/^(\d{1,2}:\d{2})\s+(.*)$/);
+    let tm = line.match(/^(\d{1,2}:\d{2})\s+(.*)$/);
+    /* 시간 없이 '이름: 메시지'로 온 줄. 이미 나온 사람이거나 첫 줄이면 앞 메시지 시간을 이어 받는다 */
+    if (!tm && !isAlert) {
+      const sm = line.match(/^([^:：]{1,12}?)\s*[:：]\s*(.+)$/);
+      const who = sm ? unq(sm[1]) : '';
+      if (sm && !/^https?$/i.test(who) && (!last || who === '나' || room.msgs.some((x) => x.who === who))) tm = [line, last ? last.time : '', line];
+    }
     if (tm) {
-      const time = tm[1].padStart(5, '0');
+      const time = tm[1] ? tm[1].padStart(5, '0') : '';
       let rest = tm[2];
       if (isAlert) {
         const parts = rest.split(/\s*\|\s*/).map((s) => s.trim());

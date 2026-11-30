@@ -476,6 +476,7 @@ function dateLabel(d) {
   return d ? `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${DOW[d.getDay()]}요일` : '';
 }
 function timeLabel(t) {
+  if (!/\d:\d/.test(String(t || ''))) return '';
   const n = toMin(t);
   const h = Math.floor(n / 60);
   return `${h < 12 ? '오전' : '오후'} ${h % 12 === 0 ? 12 : h % 12}:${String(n % 60).padStart(2, '0')}`;
@@ -781,7 +782,7 @@ async function openApp(example) {
     state.rid = records.newId();
     state.created = Date.now();
     await imgs.use(state.rid);
-    await persist(true);
+    if (!(await persist(true))) toast('이 브라우저에서는 기록을 저장할 수 없어요. 지금 화면에서만 볼 수 있어요.');
   }
   state.example = example ? buildExample() : null;
   state.room = null;
@@ -857,7 +858,7 @@ function renderList() {
     groups.get(name).push(r);
   }
   const body = !state.recs.length
-    ? `<div class="ls-empty"><span class="big1">1</span><p>아직 본 메신저가 없어요.</p><p class="dim">OOC 답을 넣고 메신저를 열면 여기에 남아요.</p></div>`
+    ? `<div class="ls-empty"><span class="big1">1</span><p>아직 본 메신저가 없어요.</p><p class="dim">${records.blocked ? '이 브라우저는 기록을 저장할 수 없어요. 사생활 보호 모드인지 확인해 주세요.' : 'OOC 답을 넣고 메신저를 열면 여기에 남아요.'}</p></div>`
     : [...groups].map(([name, list]) => {
       const acc = (list[0].meta && /^#[0-9A-F]{6}$/i.test(list[0].meta.accent) ? list[0].meta.accent : '#F2C14E');
       return `<section class="ls-g" aria-label="${esc(name)}">
