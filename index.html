@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" />
-  <script>if (/^#(r=|chat|friends)/.test(location.hash)) document.documentElement.classList.add('boot-app');</script>
+  <script>if (/^#(r=|list)/.test(location.hash)) document.documentElement.classList.add('boot-app');</script>
   <link rel="stylesheet" href="css/app.css" />
 </head>
 <body>
@@ -25,11 +25,11 @@
           <p class="su-err" id="goErr" role="alert" hidden></p>
           <div class="su-links">
             <button class="su-link" id="exampleBtn" type="button">예시로 보기</button>
-            <button class="su-link" id="shareBtn" type="button">공유 링크 복사</button>
-            <button class="su-link" id="resetBtn" type="button">모두 지우기</button>
+            <button class="su-link" id="listBtn" type="button">기록 보기</button>
+            <button class="su-link" id="resetBtn" type="button">처음부터</button>
           </div>
           <div class="su-confirm" id="resetConfirm" hidden>
-            <p>빼 온 내용을 모두 지울까요?</p>
+            <p>넣은 답을 비우고 처음부터 할까요? 저장된 기록은 남아요.</p>
             <button type="button" id="resetYes">지우기</button>
             <button type="button" class="su-link" id="resetNo">취소</button>
           </div>
@@ -50,6 +50,8 @@
       </section>
     </div>
   </main>
+
+  <main class="list" id="list" hidden></main>
 
   <div class="app" id="app" hidden></div>
 

@@ -1,7 +1,7 @@
 import { PROMPTS, KINDS, STEP, PROMPT_LIMIT, parse, detect } from './ooc.js';
 import { SAMPLE } from './sample.js';
-import { store, encode, decode } from './store.js';
-import { edits, imgs, readImage } from './edit.js';
+import { encode, decode } from './store.js';
+import { edits, imgs, records, migrate, readImage } from './edit.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -13,6 +13,7 @@ const state = {
   step: null, err: {}, peek: null, routed: null,
   tab: 'chats', room: null, q: '', filter: 'all', profile: null,
   read: new Set(), warned: false, edit: false,
+  rid: null, created: 0, recs: [], delAsk: null,
 };
 
 /* ---------------- 데이터 ---------------- */
@@ -25,9 +26,50 @@ function reparse() {
   }
 }
 
-function load() {
-  for (const k of KINDS) state.raw[k] = store.get('raw:' + k) || '';
+/* 지금 넣고 있는 것. 새로 들어오면 비어 있고, 메신저를 열면 기록으로 저장된다 */
+function newSession() {
+  state.raw = {};
+  for (const k of KINDS) state.raw[k] = '';
+  state.rid = null;
+  state.created = 0;
+  state.step = null;
+  state.err = {};
+  state.peek = null;
+  state.routed = null;
+  edits.replace({});
+  imgs.use('');
   reparse();
+}
+
+function meta(parsed = state.parsed) {
+  const pr = parsed.profile;
+  const count = (k) => (parsed[k] || []).length;
+  return {
+    npc: pr ? pr.me : '', pc: pr ? pr.pcSaved || pr.pc : '', start: pr ? pr.start : '', accent: pr ? pr.accent : '',
+    rooms: count('us') + count('people') + count('work'), alerts: count('alert'),
+    steps: KINDS.filter((k) => parsed[k]),
+  };
+}
+
+let saveTimer = 0;
+function persist(now) {
+  if (!state.rid || state.example) return Promise.resolve();
+  clearTimeout(saveTimer);
+  const rec = { id: state.rid, created: state.created, updated: Date.now(), raw: { ...state.raw }, edits: { ...edits.map }, meta: meta() };
+  const run = () => records.put(rec);
+  if (now) return run();
+  return new Promise((res) => { saveTimer = setTimeout(() => run().then(res), 400); });
+}
+edits.onSave = () => persist();
+
+async function loadRecord(rec) {
+  newSession();
+  for (const k of KINDS) state.raw[k] = (rec.raw && rec.raw[k]) || '';
+  edits.replace(rec.edits);
+  state.rid = rec.id;
+  state.created = rec.created;
+  reparse();
+  await imgs.use(rec.id);
 }
 
 function buildExample() {
@@ -260,7 +302,6 @@ async function accept(text) {
   const r = parse(target, text);
   if (r.error) { state.err[kind] = r.error; renderSetup(); return false; }
   state.raw[target] = text;
-  store.set('raw:' + target, text);
   let cleared = edits.clearPrefix(target + '-');
   if (target === 'profile') {
     const old = Object.keys(edits.map).filter((k) => /^(st|mu|prof):/.test(k));
@@ -270,6 +311,7 @@ async function accept(text) {
   if (cleared) toast('이 단계에서 고친 글은 새 답으로 바뀌었어요.');
   await imgs.clearPrefix(`img:${target}-`);
   reparse();
+  persist(true);
   if (target !== kind) state.routed = target;
   state.step = null;
   state.peek = null;
@@ -299,9 +341,9 @@ async function onSetupClick(e) {
     renderSetup();
   } else if (act === 'clear') {
     state.raw[k] = '';
-    store.set('raw:' + k, '');
     edits.clearPrefix(k + '-');
     reparse();
+    persist(true);
     state.step = null;
     renderSetup();
   } else if (act === 'open') {
@@ -315,6 +357,7 @@ const ICON = {
   friends: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>',
   chats: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C7 4 3 7.1 3 11c0 2.3 1.4 4.3 3.6 5.6L6 20l3.8-2.2c.7.1 1.4.2 2.2.2 5 0 9-3.1 9-7s-4-7-9-7z"/></svg>',
   pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>',
+  list: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
   link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
   exit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/></svg>',
   back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -572,7 +615,8 @@ function renderApp(keepScroll) {
       <span class="rail-sp"></span>
       ${state.example ? '' : `<button type="button" data-act="edit" aria-pressed="${editing()}" title="메시지 고치기 · 사진 넣기">${ICON.pen}<span>${editing() ? '편집 끝' : '편집'}</span></button>`}
       ${state.example ? '' : `<button type="button" data-act="share" title="공유 링크 복사">${ICON.link}<span>링크</span></button>`}
-      <button type="button" data-act="setup" title="${state.example ? '예시 닫기' : '입력 화면으로'}">${ICON.exit}<span>${state.example ? '닫기' : '입력'}</span></button>
+      ${state.example ? '' : `<button type="button" data-act="list" title="지금까지 본 기록">${ICON.list}<span>기록</span></button>`}
+      <button type="button" data-act="setup" title="${state.example ? '예시 닫기' : '나가고 새로 시작'}">${ICON.exit}<span>${state.example ? '닫기' : '나가기'}</span></button>
     </nav>
     <aside class="pane">${state.tab === 'friends' ? friendsPane(m) : chatsPane(m)}</aside>
     <main class="room">${roomView(m, room)}</main>
@@ -648,6 +692,7 @@ function onAppClick(e) {
   if (act === 'closeProfile') { if (t === a || t.closest('.x')) { state.profile = null; renderApp(); } }
   else if (act === 'back') { state.room = null; renderApp(); }
   else if (act === 'setup') goSetup();
+  else if (act === 'list') goList();
   else if (act === 'share') share();
   else if (act === 'edit') {
     state.edit = !state.edit;
@@ -666,39 +711,63 @@ function onAppClick(e) {
 
 /* ---------------- 이동 ---------------- */
 
-function showSetup() {
+function show(view) {
   document.documentElement.classList.remove('boot-app');
-  document.body.dataset.view = 'setup';
-  $('#app').hidden = true;
-  $('#app').innerHTML = '';
-  $('#setup').hidden = false;
-  document.title = 'UNREAD ONE';
-  renderSetup();
+  document.body.dataset.view = view;
+  $('#setup').hidden = view !== 'setup';
+  $('#list').hidden = view !== 'list';
+  $('#app').hidden = view !== 'app';
+  if (view !== 'app') $('#app').innerHTML = '';
+  document.title = view === 'list' ? '기록 · UNREAD ONE' : 'UNREAD ONE';
+}
+function showSetup() { show('setup'); $('#goErr').hidden = true; renderSetup(); }
+function showApp() { show('app'); renderApp(); }
+async function showList() {
+  show('list');
+  state.recs = await records.all();
+  for (const r of state.recs) {
+    if (r.meta) continue;
+    const parsed = {};
+    for (const k of KINDS) { const x = r.raw && r.raw[k] ? parse(k, r.raw[k]) : null; parsed[k] = x && x.data ? x.data : null; }
+    r.meta = meta(parsed);
+    records.put(r);
+  }
+  state.delAsk = null;
+  renderList();
 }
 
-function showApp() {
-  document.documentElement.classList.remove('boot-app');
-  document.body.dataset.view = 'app';
-  $('#setup').hidden = true;
-  $('#app').hidden = false;
-  renderApp();
-}
+const clearHash = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch { location.hash = ''; } };
 
+/* 메신저에서 나가면 입력은 비우고 새로 시작한다. 본 것은 기록에 남아 있다 */
 function goSetup() {
   state.example = null;
   state.room = null;
   state.profile = null;
   state.edit = false;
-  try { history.replaceState(null, '', location.pathname + location.search); } catch { location.hash = ''; }
+  newSession();
+  clearHash();
   showSetup();
 }
 
-function openApp(example) {
+function goList() {
+  state.example = null;
+  state.edit = false;
+  if (location.hash === '#list') showList();
+  else location.hash = 'list';
+}
+
+async function openApp(example) {
   if (!example && !hasAny(state.parsed)) {
     const e = $('#goErr');
     e.textContent = '먼저 00 프로필 답부터 넣어 주세요.';
     e.hidden = false;
     return;
+  }
+  if (!example && !state.rid) {
+    state.rid = records.newId();
+    state.created = Date.now();
+    await imgs.use(state.rid);
+    await persist(true);
   }
   state.example = example ? buildExample() : null;
   state.room = null;
@@ -725,23 +794,114 @@ async function route() {
   if (h.startsWith('#r=')) {
     try {
       const obj = await decode(h.slice(3));
-      for (const k of KINDS) { state.raw[k] = (obj.raw && obj.raw[k]) || ''; store.set('raw:' + k, state.raw[k]); }
+      newSession();
+      for (const k of KINDS) state.raw[k] = (obj.raw && obj.raw[k]) || '';
       edits.replace(obj.edits);
       reparse();
-      location.hash = 'chat';
+      clearHash();
+      openApp(false);
     } catch {
+      clearHash();
       showSetup();
       toast('링크가 잘려서 열 수 없어요. 처음부터 넣어 주세요.');
-      return;
     }
+    return;
   }
-  if (/^#(chat|friends)/.test(location.hash) && (state.example || hasAny(state.parsed))) showApp();
-  else showSetup();
+  if (h === '#list') { showList(); return; }
+  if (/^#(chat|friends)/.test(h) && (state.example || hasAny(state.parsed))) { showApp(); return; }
+  if (h) clearHash();
+  showSetup();
+}
+
+/* ---------------- 기록 ---------------- */
+
+function fmtDay(ms) {
+  const d = new Date(ms);
+  return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+function period(start) {
+  const m = String(start || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+  if (!m) return '';
+  const a = new Date(+m[1], +m[2] - 1, +m[3]);
+  const b = new Date(a.getTime() + 6 * 864e5);
+  return `${a.getMonth() + 1}.${a.getDate()} – ${b.getMonth() + 1}.${b.getDate()}`;
+}
+
+function renderList() {
+  const groups = new Map();
+  for (const r of state.recs) {
+    const name = (r.meta && r.meta.npc) || '이름 없음';
+    if (!groups.has(name)) groups.set(name, []);
+    groups.get(name).push(r);
+  }
+  const body = !state.recs.length
+    ? `<div class="ls-empty"><span class="big1">1</span><p>아직 본 메신저가 없어요.</p><p class="dim">OOC 답을 넣고 메신저를 열면 여기에 남아요.</p></div>`
+    : [...groups].map(([name, list]) => {
+      const acc = (list[0].meta && /^#[0-9A-F]{6}$/i.test(list[0].meta.accent) ? list[0].meta.accent : '#F2C14E');
+      return `<section class="ls-g" aria-label="${esc(name)}">
+        <header class="ls-gh"><span class="av" style="background:${acc};color:${hexInk(acc)}" aria-hidden="true"><b>${esc([...name][0] || '?')}</b></span><h2>${esc(name)}</h2><em>${list.length}</em></header>
+        ${list.map((r) => {
+          const mt = r.meta || {};
+          const miss = KINDS.filter((k) => !(mt.steps || []).includes(k));
+          const ask = state.delAsk === r.id;
+          return `<div class="ls-row">
+            <button type="button" class="ls-open" data-rec="${r.id}">
+              <span class="ls-t"><b>${esc(mt.pc || '상대 없음')}</b>${mt.start ? `<em>${esc(period(mt.start))}</em>` : ''}</span>
+              <span class="ls-d">대화방 ${mt.rooms || 0} · 알림 ${mt.alerts || 0}${miss.length ? ` · <i>${miss.map((k) => STEP[k].no).join(' ')} 안 넣음</i>` : ''}</span>
+              <span class="ls-s">${esc(fmtDay(r.updated))} 저장</span>
+            </button>
+            <div class="ls-a">${ask
+              ? `<span class="ls-ask">지울까요?</span><button type="button" class="danger" data-recdel-yes="${r.id}">지우기</button><button type="button" data-recdel-no>취소</button>`
+              : `${miss.length ? `<button type="button" data-recadd="${r.id}">이어 넣기</button>` : ''}<button type="button" data-recdel="${r.id}">지우기</button>`}</div>
+          </div>`;
+        }).join('')}
+      </section>`;
+    }).join('');
+  $('#list').innerHTML = `<div class="ls">
+    <header class="ls-h"><div class="su-brand"><span class="logo1" aria-hidden="true">1</span><h1>기록</h1></div><span class="ls-n">${state.recs.length ? `${state.recs.length}개` : ''}</span><button type="button" class="su-open" data-act="new">새로 빼 오기</button></header>
+    <div class="ls-b">${body}</div>
+    <p class="ls-foot">이 브라우저에만 저장돼요.</p>
+  </div>`;
+}
+
+async function onListClick(e) {
+  const t = e.target;
+  const open = t.closest('[data-rec]');
+  if (open) {
+    const rec = state.recs.find((r) => r.id === open.dataset.rec);
+    if (!rec) return;
+    await loadRecord(rec);
+    openApp(false);
+    return;
+  }
+  const add = t.closest('[data-recadd]');
+  if (add) {
+    const rec = state.recs.find((r) => r.id === add.dataset.recadd);
+    if (!rec) return;
+    await loadRecord(rec);
+    clearHash();
+    showSetup();
+    return;
+  }
+  const del = t.closest('[data-recdel]');
+  if (del) { state.delAsk = del.dataset.recdel; renderList(); return; }
+  if (t.closest('[data-recdel-no]')) { state.delAsk = null; renderList(); return; }
+  const yes = t.closest('[data-recdel-yes]');
+  if (yes) {
+    await records.del(yes.dataset.recdelYes);
+    if (state.rid === yes.dataset.recdelYes) newSession();
+    state.recs = await records.all();
+    state.delAsk = null;
+    renderList();
+    toast('기록을 지웠어요.');
+    return;
+  }
+  if (t.closest('[data-act="new"]')) goSetup();
 }
 
 async function init() {
-  load();
-  await imgs.load();
+  newSession();
+  await migrate(KINDS);
   $('#setup').addEventListener('click', onSetupClick);
   const ta = $('#suTa');
   const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 180) + 'px'; };
@@ -759,20 +919,16 @@ async function init() {
   });
   $('#openBtn').addEventListener('click', () => openApp(false));
   $('#exampleBtn').addEventListener('click', () => openApp(true));
-  $('#shareBtn').addEventListener('click', share);
+  $('#listBtn').addEventListener('click', goList);
   $('#resetBtn').addEventListener('click', () => { $('#resetConfirm').hidden = false; $('#resetYes').focus(); });
   $('#resetNo').addEventListener('click', () => { $('#resetConfirm').hidden = true; });
-  $('#resetYes').addEventListener('click', async () => {
-    for (const k of KINDS) { state.raw[k] = ''; store.set('raw:' + k, ''); }
-    edits.reset();
-    await imgs.clear();
-    reparse();
-    state.step = null;
-    state.err = {};
+  $('#resetYes').addEventListener('click', () => {
+    newSession();
     $('#resetConfirm').hidden = true;
     renderSetup();
-    toast('모두 지웠어요.');
+    toast('입력을 비웠어요. 저장된 기록은 그대로예요.');
   });
+  $('#list').addEventListener('click', onListClick);
   const app = $('#app');
   app.addEventListener('click', onAppClick);
   app.addEventListener('input', onAppInput);
