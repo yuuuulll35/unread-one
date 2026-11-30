@@ -404,8 +404,10 @@ body[data-view="app"] { background: radial-gradient(1200px 600px at 20% -10%, #3
   .ms { grid-template-columns: 64px 280px minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
-  .app { padding: 0; }
-  .ms { height: 100vh; height: 100dvh; min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; border-radius: 0; box-shadow: none; }
+  body[data-view="app"] { overflow: hidden; overscroll-behavior: none; background: var(--ms-paper, #FFF); }
+  .app { padding: 0; min-height: 0; height: 100vh; height: 100dvh; overflow: hidden; }
+  .app[data-open="room"] { background: #CBD7E4; }
+  .ms { height: 100%; min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; border-radius: 0; box-shadow: none; }
   .rail { grid-row: 2; flex-direction: row; justify-content: space-around; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); border-right: 0; border-top: 1px solid var(--ms-line); }
   .rail-sp { display: none; }
   .pane { grid-row: 1; border-right: 0; }
