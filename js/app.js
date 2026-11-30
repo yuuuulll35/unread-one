@@ -858,9 +858,8 @@ function renderList() {
       </section>`;
     }).join('');
   $('#list').innerHTML = `<div class="ls">
-    <header class="ls-h"><div class="su-brand"><span class="logo1" aria-hidden="true">1</span><h1>기록</h1></div><span class="ls-n">${state.recs.length ? `${state.recs.length}개` : ''}</span><button type="button" class="su-open" data-act="new">새로 빼 오기</button></header>
+    <header class="ls-h"><div class="su-brand"><span class="logo1" aria-hidden="true">1</span><h1>기록</h1></div><span class="ls-n">${state.recs.length ? `${state.recs.length}개 · ` : ''}이 브라우저에만 저장돼요</span><button type="button" class="su-open" data-act="new">새로 빼 오기</button></header>
     <div class="ls-b">${body}</div>
-    <p class="ls-foot">이 브라우저에만 저장돼요.</p>
   </div>`;
 }
 

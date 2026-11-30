@@ -154,7 +154,6 @@ button { cursor: pointer; }
 .ls-empty p { margin: 0; }
 .ls-empty .dim { font-size: 12.5px; color: #8A9099; }
 .ls-empty .big1 { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 8px; border-radius: 50%; background: #F2F3F5; color: #D4A300; font-size: 24px; font-weight: 700; }
-.ls-foot { margin: 0; padding: 12px 20px 16px; font-size: 11.5px; color: #8A9099; }
 .list :focus-visible { outline: 2px solid #3B6FD8; outline-offset: 2px; }
 @media (max-width: 760px) {
   .list { padding: 0; }
