@@ -30,13 +30,11 @@ html.boot-app .setup { display: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 [hidden] { display: none !important; }
-/* 카톡 PC처럼 얇은 반투명 막대, 마우스를 올렸을 때만 보인다 */
 * { scrollbar-width: thin; scrollbar-color: transparent transparent; }
 *:hover { scrollbar-color: rgb(0 0 0 / .22) transparent; }
 .su-side:hover { scrollbar-color: rgb(255 255 255 / .2) transparent; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ---------- 입력 화면: 공범과 몰래 빼 오는 대화 ---------- */
 .setup {
   min-height: 100vh;
   padding: 20px 16px;
@@ -132,7 +130,6 @@ button { cursor: pointer; }
 .su-input button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--su-yellow); color: #191600; font-weight: 700; }
 .setup :focus-visible { outline: 2px solid var(--su-accent); outline-offset: 2px; }
 
-/* ---------- 기록 ---------- */
 .list { min-height: 100vh; padding: 20px 16px; background: radial-gradient(1200px 600px at 20% -10%, #333A45 0%, transparent 60%), var(--su-bg); }
 .ls { max-width: 760px; min-height: calc(100vh - 40px); margin: 0 auto; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: #FFF; box-shadow: 0 0 0 1px rgb(255 255 255 / .06), 0 30px 70px -20px rgb(0 0 0 / .6); }
 .ls-h { display: flex; align-items: center; gap: 12px; padding: 18px 20px; background: var(--su-side); color: var(--su-side-ink); }
@@ -204,10 +201,6 @@ button { cursor: pointer; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 
-/* =================================================================
-   메신저 화면
-   데스크톱 메신저 구조: 왼쪽 아이콘 줄 · 목록 · 대화방
-   ================================================================= */
 body[data-view="app"] { background: radial-gradient(1200px 600px at 20% -10%, #333A45 0%, transparent 60%), var(--su-bg); background-attachment: fixed; }
 .app {
   --ms-ink: #191919; --ms-muted: #8A9099; --ms-line: #ECEEF1; --ms-room: #CBD7E4; --ms-paper: #FFFFFF;
@@ -355,8 +348,6 @@ body[data-view="app"] { background: radial-gradient(1200px 600px at 20% -10%, #3
 .ex { position: fixed; left: 12px; bottom: 12px; z-index: 40; margin: 0; padding: 4px 12px; border-radius: 99px; background: rgb(0 0 0 / .72); color: #FFF; font-size: 12px; pointer-events: none; }
 .app :focus-visible { outline: 2px solid #3B6FD8; outline-offset: 2px; }
 
-
-/* ---------- 편집 모드 ---------- */
 .av img, .av.grp i img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .extag.on { background: #FFF4C2; color: #6B5A00; }
 .app .ed { display: inline-block; min-width: 2em; border-radius: 4px; outline: 1.5px dashed rgb(59 111 216 / .55); outline-offset: 2px; cursor: text; white-space: pre-wrap; }

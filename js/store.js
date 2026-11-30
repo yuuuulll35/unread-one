@@ -11,7 +11,7 @@ export const store = {
   },
   session: {
     get(k) { try { return sessionStorage.getItem(NS + k); } catch { return null; } },
-    set(k, v) { try { sessionStorage.setItem(NS + k, v); } catch { /* ignore */ } },
+    set(k, v) { try { sessionStorage.setItem(NS + k, v); } catch {} },
   },
 };
 

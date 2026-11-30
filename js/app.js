@@ -16,8 +16,6 @@ const state = {
   rid: null, created: 0, recs: [], delAsk: null,
 };
 
-/* ---------------- 데이터 ---------------- */
-
 function reparse() {
   state.parsed = {};
   for (const k of KINDS) {
@@ -26,7 +24,6 @@ function reparse() {
   }
 }
 
-/* 지금 넣고 있는 것. 새로 들어오면 비어 있고, 메신저를 열면 기록으로 저장된다 */
 function newSession() {
   state.raw = {};
   for (const k of KINDS) state.raw[k] = '';
@@ -100,7 +97,6 @@ function toMin(t) {
   return m ? +m[1] * 60 + +m[2] : 0;
 }
 
-/* 화면에 쓸 모양으로 정리: 친구, 방, 시간 순서. 고친 글은 여기서 덮어쓴다 */
 function model() {
   const p = cur();
   const prof = p.profile || { me: '', pc: '', pcSaved: '', start: '', status: '', music: '', accent: '', friends: [], groups: [], channels: [] };
@@ -179,15 +175,12 @@ function model() {
   });
   rooms.sort((a, b) => (b.pc - a.pc) || ((b.last ? b.last.at : 0) - (a.last ? a.last.at : 0)));
   const accent = /^#[0-9A-F]{6}$/i.test(prof.accent) ? prof.accent : '#F2C14E';
-  /* 상태메시지·프로필 음악은 편집으로 덮어쓸 수 있다 */
   const list = [...people.values()].map((v) => {
     const key = v.name.replace(/\s/g, '');
     return { ...v, key, status: ed(`st:${key}`, v.status || ''), music: ed(`mu:${key}`, v.music || '') };
   });
   return { prof, me: me || '나', rooms, people: list, findPerson, accent, status: ed('prof:status', prof.status), music: ed('prof:music', prof.music) };
 }
-
-/* ---------------- 공용 ---------------- */
 
 let toastTimer = 0;
 function toast(msg) {
@@ -199,7 +192,7 @@ function toast(msg) {
 }
 
 async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); return true; } catch { /* fallback */ }
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
   const ta = document.createElement('textarea');
   ta.value = text;
   ta.setAttribute('readonly', '');
@@ -211,8 +204,6 @@ async function copyText(text) {
   ta.remove();
   return ok;
 }
-
-/* ---------------- 입력 화면: 공범과의 대화 ---------------- */
 
 const SAY = {
   intro: ['잠금 풀었어. 들키기 전에 빨리 빼 오자.', '한 번에 다 가져오면 티 나니까 다섯 번에 나눠서 가져올 거야. 내가 주는 OOC를 채팅에 보내고, 받은 답을 아래 입력창에 붙여 넣어.'],
@@ -355,8 +346,6 @@ async function onSetupClick(e) {
   }
 }
 
-/* ---------------- 메신저 화면 ---------------- */
-
 const ICON = {
   friends: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>',
   chats: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C7 4 3 7.1 3 11c0 2.3 1.4 4.3 3.6 5.6L6 20l3.8-2.2c.7.1 1.4.2 2.2.2 5 0 9-3.1 9-7s-4-7-9-7z"/></svg>',
@@ -390,7 +379,6 @@ function avatar(m, r, cls = '') {
   return `<span class="av ${cls}" style="${style}" aria-hidden="true">${src ? `<img src="${src}" alt="" />` : `<b>${esc([...name][0] || '?')}</b>`}</span>`;
 }
 
-/* 편집 모드에서 프로필 사진을 바꿀 수 있는 아바타 */
 function avatarEd(m, name, cls = '') {
   const a = avatar(m, name, cls);
   if (!editing()) return a;
@@ -398,7 +386,6 @@ function avatarEd(m, name, cls = '') {
   return `<label class="av-ed" title="${esc(name)} 프로필 사진 바꾸기">${a}<input type="file" accept="image/*" hidden data-img="av:${esc(key)}" /><span class="av-cam" aria-hidden="true">${ICON.cam}</span></label>`;
 }
 
-/* 프로필 사진 영역만 눌렀을 때 프로필 카드를 연다 */
 const profBtn = (html, name) => `<span class="av-hit" data-profile="${esc(name)}" title="프로필 보기">${html}</span>`;
 
 function displayName(m, r) {
@@ -482,13 +469,11 @@ function timeLabel(t) {
   return `${h < 12 ? '오전' : '오후'} ${h % 12 === 0 ? 12 : h % 12}:${String(n % 60).padStart(2, '0')}`;
 }
 
-/* 편집 모드면 고칠 수 있는 칸, 아니면 일반 글 */
 function T(key, value, ph = '내용') {
   if (!editing()) return nl(value);
   return `<span class="ed" contenteditable="plaintext-only" spellcheck="false" data-k="${key}" data-ph="${ph}">${esc(value)}</span>`;
 }
 
-/* 이모티콘 설명을 읽어 그림을 고른다. 주인공(동물·사물) + 동작·감정 */
 const STK_MAIN = [
   [/고양이|냥/, '🐱'], [/강아지|댕댕|멍멍|개(?!구리)/, '🐶'], [/토끼/, '🐰'], [/곰/, '🐻'], [/햄스터/, '🐹'], [/펭귄/, '🐧'],
   [/오리/, '🐥'], [/병아리/, '🐤'], [/개구리/, '🐸'], [/돼지/, '🐷'], [/여우/, '🦊'], [/판다/, '🐼'], [/물개|바다표범/, '🦭'],
@@ -651,7 +636,6 @@ function openRoom(id) {
   if (back && matchMedia('(max-width: 760px)').matches) back.focus({ preventScroll: true });
 }
 
-/* 고친 글 저장 */
 function saveEd(el) {
   const v = el.innerText.replace(/ /g, ' ').replace(/\n+$/, '').trim();
   edits.set(el.dataset.k, v);
@@ -717,8 +701,6 @@ function onAppClick(e) {
   }
 }
 
-/* ---------------- 이동 ---------------- */
-
 function show(view) {
   document.documentElement.classList.remove('boot-app');
   document.body.dataset.view = view;
@@ -737,7 +719,6 @@ function showSetup() {
 function showApp() { show('app'); renderApp(); }
 async function showList() {
   show('list');
-  /* 저장된 기록을 보고 있었다면 입력은 비운다. 저장 전 입력 중인 것은 남긴다 */
   if (state.rid) newSession();
   state.recs = await records.all();
   for (const r of state.recs) {
@@ -753,7 +734,6 @@ async function showList() {
 
 const clearHash = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch { location.hash = ''; } };
 
-/* 메신저에서 나가면 입력은 비우고 새로 시작한다. 본 것은 기록에 남아 있다 */
 function goSetup() {
   state.example = null;
   state.room = null;
@@ -825,18 +805,14 @@ async function route() {
   const was = document.body.dataset.view;
   if (h === '#list') { showList(); return; }
   if (/^#(room|chat|friends)/.test(h) && (state.example || hasAny(state.parsed))) {
-    /* 휴대폰에서 대화방을 연 채 뒤로 가면 목록으로 */
     if (h !== '#room') state.room = null;
     if (was === 'app') renderApp(); else showApp();
     return;
   }
   if (h) clearHash();
-  /* 메신저에서 뒤로 나오면 나가기와 같다. 입력 화면은 비우고 본 것은 기록에 남는다 */
   if (was === 'app') { state.example = null; state.room = null; state.profile = null; state.edit = false; newSession(); }
   showSetup();
 }
-
-/* ---------------- 기록 ---------------- */
 
 function fmtDay(ms) {
   const d = new Date(ms);

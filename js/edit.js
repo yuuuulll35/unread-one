@@ -1,6 +1,5 @@
 import { store } from './store.js';
 
-/* 브라우저 저장소(IndexedDB). rec: 기록 하나(답, 고친 글), img: 사진(기록id|키) */
 const DB = 'unread-one';
 let dbp = null;
 function db() {
@@ -33,7 +32,6 @@ function each(st, fn) {
   });
 }
 
-/* 기록 목록 */
 export const records = {
   async all() {
     const out = [];
@@ -48,12 +46,11 @@ export const records = {
       const keys = [];
       await each('img', (k) => { if (String(k).startsWith(id + '|')) keys.push(k); });
       await tx('img', 'readwrite', (s) => keys.forEach((k) => s.delete(k)));
-    } catch { /* ignore */ }
+    } catch {}
   },
   newId: () => 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
 };
 
-/* 고친 글: 원래 답은 그대로 두고 고친 글만 따로 둔다. 키는 msg:방-번호, al:방-번호:title|body|button, st:/mu:이름, prof:status|music */
 export const edits = {
   map: {},
   onSave: null,
@@ -70,7 +67,6 @@ export const edits = {
   replace(m) { this.map = m && typeof m === 'object' ? { ...m } : {}; },
 };
 
-/* 사진: 지금 열린 기록의 사진만 메모리에 둔다. 프로필(av:이름)과 사진 메시지(img:방-번호) */
 export const imgs = {
   map: new Map(),
   rid: '',
@@ -78,7 +74,7 @@ export const imgs = {
     this.rid = rid || '';
     this.map = new Map();
     if (!rid) return;
-    try { await each('img', (k, v) => { const s = String(k); if (s.startsWith(rid + '|')) this.map.set(s.slice(rid.length + 1), v); }); } catch { /* ignore */ }
+    try { await each('img', (k, v) => { const s = String(k); if (s.startsWith(rid + '|')) this.map.set(s.slice(rid.length + 1), v); }); } catch {}
   },
   async put(key, url) {
     this.map.set(key, url);
@@ -88,14 +84,13 @@ export const imgs = {
   async del(key) {
     this.map.delete(key);
     if (!this.rid) return;
-    try { await tx('img', 'readwrite', (s) => s.delete(`${this.rid}|${key}`)); } catch { /* ignore */ }
+    try { await tx('img', 'readwrite', (s) => s.delete(`${this.rid}|${key}`)); } catch {}
   },
   async clearPrefix(prefix) {
     for (const k of [...this.map.keys()]) if (k.startsWith(prefix)) await this.del(k);
   },
 };
 
-/* 예전 버전이 localStorage와 IndexedDB(키에 기록id 없음)에 남긴 것을 기록 하나로 옮긴다 */
 export async function migrate(kinds) {
   const raw = {};
   for (const k of kinds) { const v = store.get('raw:' + k); if (v) raw[k] = v; }
@@ -109,7 +104,7 @@ export async function migrate(kinds) {
     const old = [];
     await each('img', (k, v) => { if (!String(k).includes('|')) old.push([k, v]); });
     await tx('img', 'readwrite', (s) => old.forEach(([k, v]) => { s.put(v, `${rec.id}|${k}`); s.delete(k); }));
-  } catch { /* ignore */ }
+  } catch {}
   for (const k of kinds) store.set('raw:' + k, '');
   store.set('edits', '');
   return rec;

@@ -1,6 +1,10 @@
 # UNREAD ONE
 
-NPC의 메신저를 몰래 열어 보는 OOC 결과 뷰어입니다. 연인과의 일주일, 가족과 친구, 일, 그리고 쌓여 있는 결제·광고·문의 알림까지 대화방을 하나씩 훔쳐봅니다. 빌드 없는 HTML/CSS/JavaScript라서 GitHub Pages에 그대로 올리면 됩니다.
+NPC의 메신저를 몰래 열어 보는 OOC 결과 뷰어 — 빌드 없는 HTML/CSS/JavaScript.
+
+**https://yuuuulll35.github.io/unread-one/**
+
+연인과의 일주일, 가족과 친구, 일, 그리고 쌓여 있는 결제·광고·문의 알림까지 대화방을 하나씩 훔쳐봅니다.
 
 ## 사용법
 
@@ -89,8 +93,10 @@ ES 모듈을 쓰므로 `file://`로는 열리지 않습니다. 로컬에서는 `
 
 모든 폰트는 SIL Open Font License 1.1을 따르며, 저장소에 포함되지 않고 Google Fonts에서 불러옵니다.
 
-| 폰트 | 쓰임 | 저작권 |
-|---|---|---|
-| [Gowun Dodum](https://fonts.google.com/specimen/Gowun+Dodum) | 첫 화면 소개글 | © The Gowun Dodum Project Authors |
-| [Inter](https://fonts.google.com/specimen/Inter) | 영문·숫자 | © The Inter Project Authors |
-| [Noto Sans KR](https://fonts.google.com/noto/specimen/Noto+Sans+KR) | 한글 | © Google LLC |
+| 폰트 | 쓰임 | 저작권 | 제공 |
+|---|---|---|---|
+| [Gowun Dodum](https://fonts.google.com/specimen/Gowun+Dodum) | 입력 화면 소개글 | © The Gowun Dodum Project Authors | Google Fonts |
+| [Inter](https://fonts.google.com/specimen/Inter) | 영문·숫자 | © The Inter Project Authors | Google Fonts |
+| [Noto Sans KR](https://fonts.google.com/noto/specimen/Noto+Sans+KR) | 한글 | © Google LLC | Google Fonts |
+
+이모티콘 그림은 보는 기기의 시스템 이모지 글꼴로 표시됩니다.

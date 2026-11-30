@@ -1,4 +1,3 @@
-/* OOC 5종과 답 파서. 모든 OOC는 1,500자 이내. */
 
 const HEAD = (no) => `[OOC: 잠시 역할극 중단. 새로운 에피소드. UNREAD ONE · ${no}]
 조건: NPC/PC 기존설정, 관계성, 성격, 성향, 말투, 서사, 캐릭터정보, 유저노트, 로어북 종합참고. 등장인물은 모두 성인이다.
@@ -109,8 +108,6 @@ export const STEP = {
 };
 export const PROMPT_LIMIT = 1500;
 
-/* ---------------- 파서 ---------------- */
-
 const stripMd = (s) => s.replace(/\*\*|__|`/g, '');
 const unq = (s) => String(s || '').replace(/^[\s"'“”‘’「『]+|[\s"'“”‘’」』]+$/g, '').trim();
 const UNREG = /^[\s(（\[]*(미등록|없음|정보\s*부족|n\/?a|-|—)[\s)）\]]*\.?$/i;
@@ -164,7 +161,6 @@ export function parseProfile(text) {
 
 const SPECIAL = /^[(（]\s*(사진|이모티콘|송금|통화|부재중\s*전화|부재중|동영상|파일|링크|위치|선물)\s*[)）]\s*(.*)$/;
 
-/* 대화방 · 알림 공통 파서. kind: 'room' | 'alert' */
 export function parseRooms(text, kind) {
   const rooms = [];
   let room = null;
@@ -185,7 +181,6 @@ export function parseRooms(text, kind) {
     if (!room) continue;
     const isAlert = kind === 'alert' || room.alert;
     let tm = line.match(/^(\d{1,2}:\d{2})\s+(.*)$/);
-    /* 시간 없이 '이름: 메시지'로 온 줄. 이미 나온 사람이거나 첫 줄이면 앞 메시지 시간을 이어 받는다 */
     if (!tm && !isAlert) {
       const sm = line.match(/^([^:：]{1,12}?)\s*[:：]\s*(.+)$/);
       const who = sm ? unq(sm[1]) : '';
