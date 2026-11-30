@@ -94,7 +94,6 @@ ES 모듈을 쓰므로 `file://`로는 열리지 않습니다. 로컬에서는 `
 
 | 폰트 | 쓰임 | 저작권 | 제공 |
 |---|---|---|---|
-| [Gowun Dodum](https://fonts.google.com/specimen/Gowun+Dodum) | 입력 화면 소개글 | © The Gowun Dodum Project Authors | Google Fonts |
 | [Inter](https://fonts.google.com/specimen/Inter) | 영문·숫자 | © The Inter Project Authors | Google Fonts |
 | [Noto Sans KR](https://fonts.google.com/noto/specimen/Noto+Sans+KR) | 한글 | © Google LLC | Google Fonts |
 

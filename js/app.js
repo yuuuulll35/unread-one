@@ -237,6 +237,7 @@ function renderProgress() {
   $('#openBtn').disabled = !hasAny(state.parsed);
   const n = KINDS.filter((k) => state.parsed[k]).length;
   $('#progN').textContent = `${n}/${KINDS.length}`;
+  $('#progCur').textContent = act ? `${STEP[act].no} ${STEP[act].ko}` : '모두 넣음';
   $('#resetBtn').hidden = !KINDS.some((k) => state.raw[k]);
   if ($('#resetBtn').hidden) $('#resetConfirm').hidden = true;
 }
@@ -898,7 +899,7 @@ function renderList() {
       </section>`;
     }).join('');
   $('#list').innerHTML = `<div class="ls">
-    <header class="ls-h"><div class="su-brand"><span class="logo1" aria-hidden="true">1</span><h1>기록</h1></div><span class="ls-n">${state.recs.length ? `${state.recs.length}개 · ` : ''}이 브라우저에만 저장돼요</span><label class="ls-imp">파일 불러오기<input type="file" accept=".json,application/json" hidden id="impFile" /></label><button type="button" class="su-open" data-act="new">새로 빼 오기</button></header>
+    <header class="ls-h"><div class="su-brand"><span class="logo1" aria-hidden="true">1</span><div class="ls-tt"><h1>기록${state.recs.length ? ` <em>${state.recs.length}</em>` : ''}</h1><span class="ls-n">이 브라우저에만 저장돼요</span></div></div><div class="ls-btns"><label class="ls-imp">파일 불러오기<input type="file" accept=".json,application/json" hidden id="impFile" /></label><button type="button" class="su-open" data-act="new">새로 빼 오기</button></div></header>
     <div class="ls-b">${body}</div>
   </div>`;
 }
@@ -958,6 +959,7 @@ async function init() {
   });
   $('#openBtn').addEventListener('click', () => openApp(false));
   $('#exampleBtn').addEventListener('click', () => openApp(true));
+  $('#exampleBtn2').addEventListener('click', () => openApp(true));
   $('#listBtn').addEventListener('click', goList);
   $('#resetBtn').addEventListener('click', () => { $('#resetConfirm').hidden = false; $('#resetYes').focus(); });
   $('#resetNo').addEventListener('click', () => { $('#resetConfirm').hidden = true; });
