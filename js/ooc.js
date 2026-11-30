@@ -116,7 +116,7 @@ const splitDot = (s) => String(s || '').split(/\s*[·•∙|]\s*/).map(unq);
 
 function lines(text) {
   return String(text || '').replace(/\r/g, '').split('\n')
-    .map((l) => stripMd(l).replace(/^\s*(?:[-*•>]\s+)/, '').replace(/\s+$/, ''))
+    .map((l) => stripMd(l.replace(/<\/?(?:small|big|b|i|u|s|em|strong|span|br|p|font|sub|sup|mark)\b[^>]*>/gi, '')).replace(/^\s*(?:[-*•>]\s+)/, '').replace(/\s+$/, ''))
     .filter((l) => !/^\s*```/.test(l));
 }
 
@@ -200,6 +200,8 @@ export function parseRooms(text, kind) {
       let body = m[2].trim();
       let unread = false;
       if (/[(（]\s*안\s*읽음\s*[)）]\s*$/.test(body)) { unread = true; body = body.replace(/[(（]\s*안\s*읽음\s*[)）]\s*$/, '').trim(); }
+      body = body.replace(/\s*[(（]\s*읽음\s*[)）]\s*$/, '').trim();
+      if (!body) { continue; }
       const tail = body.match(/^(.+?)\s*([(（]\s*(?:사진|이모티콘|송금|선물)\s*[)）].*)$/);
       if (tail && !SPECIAL.test(body)) {
         room.msgs.push({ date, time, who: unq(m[1]), text: tail[1].trim(), type: 'text', unread: false });

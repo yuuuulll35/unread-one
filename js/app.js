@@ -1,7 +1,7 @@
-import { PROMPTS, KINDS, STEP, PROMPT_LIMIT, parse, detect } from './ooc.js';
-import { SAMPLE } from './sample.js';
-import { encode, decode } from './store.js';
-import { edits, imgs, records, migrate, readImage } from './edit.js';
+import { PROMPTS, KINDS, STEP, PROMPT_LIMIT, parse, detect } from './ooc.js?v=20261130c';
+import { SAMPLE } from './sample.js?v=20261130c';
+import { encode, decode } from './store.js?v=20261130c';
+import { edits, imgs, records, migrate, readImage } from './edit.js?v=20261130c';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
