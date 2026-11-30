@@ -1,6 +1,6 @@
 # UNREAD ONE
 
-NPC의 메신저를 몰래 열어 보는 OOC 결과 뷰어 — 빌드 없는 HTML/CSS/JavaScript.
+NPC의 메신저를 몰래 열어 보자
 
 **https://yuuuulll35.github.io/unread-one/**
 
