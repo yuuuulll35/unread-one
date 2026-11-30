@@ -408,8 +408,9 @@ body[data-view="app"] { background: radial-gradient(1200px 600px at 20% -10%, #3
 }
 @media (max-width: 760px) {
   body[data-view="app"] { overflow: hidden; overscroll-behavior: none; background: var(--ms-paper, #FFF); }
-  .app { padding: 0; min-height: 0; height: 100vh; height: 100dvh; overflow: hidden; }
+  .app { position: fixed; inset: 0; padding: 0; min-height: 0; height: auto; overflow: hidden; }
   .app[data-open="room"] { background: #CBD7E4; }
+  .input { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
   .ms { height: 100%; min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; border-radius: 0; box-shadow: none; }
   .rail { grid-row: 2; flex-direction: row; justify-content: space-around; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); border-right: 0; border-top: 1px solid var(--ms-line); }
   .rail-sp { display: none; }
