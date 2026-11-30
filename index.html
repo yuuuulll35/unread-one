@@ -17,22 +17,24 @@
   <main class="setup" id="setup">
     <div class="su">
       <aside class="su-side" aria-label="진행 상황">
-        <div class="su-brand"><span class="logo1" aria-hidden="true">1</span><h1>UNREAD ONE</h1></div>
+        <div class="su-top">
+          <div class="su-brand"><span class="logo1" aria-hidden="true">1</span><h1>UNREAD ONE</h1></div>
+          <button class="su-rec" id="listBtn" type="button">기록<span id="recN"></span></button>
+        </div>
         <p class="su-tag">OOC 5개를 차례로 보내고 받은 답을 넣으면 NPC의 메신저가 열려요. 본 메신저는 이 브라우저에만 저장돼요.</p>
-        <ol class="su-prog" id="prog"></ol>
-        <div class="su-acts">
-          <button class="su-open" id="openBtn" type="button">메신저 열기</button>
-          <p class="su-err" id="goErr" role="alert" hidden></p>
-          <div class="su-links">
-            <button class="su-link" id="exampleBtn" type="button">예시로 보기</button>
-            <button class="su-link" id="listBtn" type="button">기록 보기</button>
-            <button class="su-link" id="resetBtn" type="button">처음부터</button>
-          </div>
+        <button class="su-ex" id="exampleBtn" type="button">예시로 먼저 보기 →</button>
+        <div class="su-step">
+          <div class="su-step-h"><b>진행</b><span id="progN"></span><button class="su-link" id="resetBtn" type="button" hidden>입력 지우기</button></div>
           <div class="su-confirm" id="resetConfirm" hidden>
-            <p>넣은 답을 비우고 처음부터 할까요? 저장된 기록은 남아요.</p>
+            <p>넣은 답을 지울까요? 저장된 기록은 남아요.</p>
             <button type="button" id="resetYes">지우기</button>
             <button type="button" class="su-link" id="resetNo">취소</button>
           </div>
+          <ol class="su-prog" id="prog"></ol>
+        </div>
+        <div class="su-acts">
+          <button class="su-open" id="openBtn" type="button">메신저 열기</button>
+          <p class="su-err" id="goErr" role="alert" hidden></p>
         </div>
         <p class="su-foot"><span>@gimyunseul92364</span></p>
       </aside>

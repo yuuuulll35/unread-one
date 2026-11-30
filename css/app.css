@@ -53,6 +53,16 @@ button { cursor: pointer; }
 .su-brand h1 { margin: 0; font-family: var(--f-ms); font-size: 17px; font-weight: 700; letter-spacing: .08em; }
 .logo1 { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--su-accent); color: #FFF; font-size: 14px; font-weight: 700; }
 .su-tag { margin: 0; font-family: var(--f-ui); font-size: 13.5px; color: var(--su-side-muted); }
+.su-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.su-rec { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: #353C46; color: var(--su-side-ink); font-size: 13px; font-weight: 600; }
+.su-rec:hover { background: #404854; }
+.su-rec span:not(:empty) { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--su-yellow); color: #191600; font-size: 11px; line-height: 18px; text-align: center; }
+.su-ex { align-self: flex-start; margin-top: -8px; padding: 0; border: 0; background: none; font-size: 13px; font-weight: 600; color: var(--su-yellow); }
+.su-ex:hover { text-decoration: underline; text-underline-offset: 3px; }
+.su-step { display: flex; flex-direction: column; gap: 6px; }
+.su-step-h { display: flex; align-items: baseline; gap: 8px; padding: 0 10px; font-size: 12px; color: var(--su-side-muted); }
+.su-step-h b { font-weight: 600; color: var(--su-side-ink); }
+.su-step-h .su-link { margin-left: auto; padding: 0; font-size: 12px; }
 .su-prog { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .su-prog button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 9px 10px; border: 0; border-radius: 10px; background: none; text-align: left; color: inherit; }
 .su-prog button:hover { background: rgb(255 255 255 / .05); }
@@ -68,7 +78,6 @@ button { cursor: pointer; }
 .su-open { min-height: 46px; border: 0; border-radius: 10px; background: var(--su-yellow); color: #191600; font-size: 15px; font-weight: 700; }
 .su-open:disabled { background: #3A414B; color: #7D8692; cursor: not-allowed; }
 .su-err { margin: 0; font-size: 13px; color: #FF9EA1; }
-.su-links { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .su-link { padding: 4px 0; border: 0; background: none; font-size: 13px; color: var(--su-side-muted); text-decoration: underline; text-underline-offset: 3px; }
 .su-link:hover { color: var(--su-side-ink); }
 .su-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border-radius: 10px; background: #3A2A2C; font-size: 13px; }

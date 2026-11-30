@@ -244,6 +244,10 @@ function renderProgress() {
       <span class="pg-dot" aria-hidden="true">${ok ? '✓' : s.no}</span><span class="pg-t"><b>${s.ko}</b><em>${ok ? '확보' : act === k ? '지금 빼 오는 중' : '대기'}</em></span></button></li>`;
   }).join('');
   $('#openBtn').disabled = !hasAny(state.parsed);
+  const n = KINDS.filter((k) => state.parsed[k]).length;
+  $('#progN').textContent = `${n}/${KINDS.length}`;
+  $('#resetBtn').hidden = !KINDS.some((k) => state.raw[k]);
+  if ($('#resetBtn').hidden) $('#resetConfirm').hidden = true;
 }
 
 function oocCard(k, compact) {
@@ -627,7 +631,10 @@ function renderApp(keepScroll) {
   document.title = room ? `${displayName(m, room)} · UNREAD ONE` : 'UNREAD ONE';
 }
 
+const narrow = () => matchMedia('(max-width: 760px)').matches;
+
 function openRoom(id) {
+  if (narrow() && location.hash !== '#room') { state.room = id; location.hash = 'room'; }
   state.room = id;
   state.profile = null;
   const m = model();
@@ -690,7 +697,7 @@ function onAppClick(e) {
   if (!a) return;
   const act = a.dataset.act;
   if (act === 'closeProfile') { if (t === a || t.closest('.x')) { state.profile = null; renderApp(); } }
-  else if (act === 'back') { state.room = null; renderApp(); }
+  else if (act === 'back') { if (location.hash === '#room') history.back(); else { state.room = null; renderApp(); } }
   else if (act === 'setup') goSetup();
   else if (act === 'list') goList();
   else if (act === 'share') share();
@@ -720,10 +727,17 @@ function show(view) {
   if (view !== 'app') $('#app').innerHTML = '';
   document.title = view === 'list' ? '기록 · UNREAD ONE' : 'UNREAD ONE';
 }
-function showSetup() { show('setup'); $('#goErr').hidden = true; renderSetup(); }
+function showSetup() {
+  show('setup');
+  $('#goErr').hidden = true;
+  renderSetup();
+  records.all().then((r) => { $('#recN').textContent = r.length ? String(r.length) : ''; });
+}
 function showApp() { show('app'); renderApp(); }
 async function showList() {
   show('list');
+  /* 저장된 기록을 보고 있었다면 입력은 비운다. 저장 전 입력 중인 것은 남긴다 */
+  if (state.rid) newSession();
   state.recs = await records.all();
   for (const r of state.recs) {
     if (r.meta) continue;
@@ -807,9 +821,17 @@ async function route() {
     }
     return;
   }
+  const was = document.body.dataset.view;
   if (h === '#list') { showList(); return; }
-  if (/^#(chat|friends)/.test(h) && (state.example || hasAny(state.parsed))) { showApp(); return; }
+  if (/^#(room|chat|friends)/.test(h) && (state.example || hasAny(state.parsed))) {
+    /* 휴대폰에서 대화방을 연 채 뒤로 가면 목록으로 */
+    if (h !== '#room') state.room = null;
+    if (was === 'app') renderApp(); else showApp();
+    return;
+  }
   if (h) clearHash();
+  /* 메신저에서 뒤로 나오면 나가기와 같다. 입력 화면은 비우고 본 것은 기록에 남는다 */
+  if (was === 'app') { state.example = null; state.room = null; state.profile = null; state.edit = false; newSession(); }
   showSetup();
 }
 
