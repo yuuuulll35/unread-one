@@ -326,8 +326,8 @@ body[data-view="app"] { background: radial-gradient(1200px 600px at 20% -10%, #3
 .att { max-width: 260px; border-radius: 14px; overflow: hidden; background: #FFF; font-size: 13.5px; }
 .att p { margin: 0; }
 .att.photo { width: 240px; }
-.att.photo span { display: grid; place-items: center; height: 150px; background: linear-gradient(135deg, #E9EDF2, #D3DBE4); color: #8D99A6; }
-.att.photo span svg { width: 36px; height: 36px; }
+.att.photo > span { display: grid; place-items: center; height: 150px; background: linear-gradient(135deg, #E9EDF2, #D3DBE4); color: #8D99A6; }
+.att.photo > span svg { width: 36px; height: 36px; }
 .att.photo p { padding: 8px 12px; color: #4A4F57; }
 .att.emoji { position: relative; background: none; text-align: center; overflow: visible; }
 .att.emoji .emo.has { background: none; }
@@ -353,7 +353,7 @@ body[data-view="app"] { background: radial-gradient(1200px 600px at 20% -10%, #3
 .card .cbtn { display: block; margin: 0 12px 12px; padding: 9px; border-radius: 8px; background: #F2F3F5; text-align: center; font-size: 13px; font-weight: 600; color: #3A414A; }
 .input { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: #FFF; border-top: 1px solid var(--ms-line); }
 .input .plus { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #F2F3F5; color: #9AA0A8; font-size: 18px; }
-.input .field { flex: 1; color: #B0B6BE; font-size: 13.5px; }
+.input .field { flex: 1; min-width: 0; color: #B0B6BE; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .input .send { padding: 6px 14px; border-radius: 8px; background: #F2F3F5; color: #B0B6BE; font-size: 13px; font-weight: 600; }
 .room-empty { flex: 1; display: grid; place-content: center; justify-items: center; gap: 4px; text-align: center; color: #3A414A; }
 .room-empty p { margin: 0; }
@@ -393,8 +393,10 @@ body[data-view="app"] { background: radial-gradient(1200px 600px at 20% -10%, #3
 .att-up, .att-del { padding: 5px 10px; border: 0; border-radius: 999px; background: rgb(25 25 25 / .78); color: #FFF; font-size: 12px; font-weight: 600; cursor: pointer; }
 .att-up:hover, .att-del:hover { background: #191919; }
 .att-up:focus-within { outline: 2px solid #3B6FD8; outline-offset: 2px; }
-.input.edit { flex-wrap: wrap; background: #FFFBE8; }
-.input.edit .field { color: #6B5A00; }
+.input.edit { flex-wrap: wrap; gap: 8px 10px; background: #FFFBE8; }
+.input.edit .field { flex: 1 1 100%; color: #6B5A00; white-space: normal; overflow: visible; font-size: 12.5px; line-height: 1.45; }
+.input.edit .ed-confirm { flex: 1 1 100%; flex-wrap: wrap; }
+.input.edit .ed-reset { margin-left: auto; }
 .ed-reset, .ed-done { min-height: 34px; padding: 0 14px; border: 0; border-radius: 8px; font-size: 13px; font-weight: 600; }
 .ed-reset { background: none; color: #5E6670; text-decoration: underline; text-underline-offset: 3px; }
 .ed-done { background: #191919; color: #FFF; }
