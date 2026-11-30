@@ -502,7 +502,7 @@ const STK_OBJ = [
 const STK_SUB = [
   [/화난|화내|분노|짜증|씩씩/, '💢'], [/우는|울고|눈물|슬픈|엉엉|훌쩍/, '💧'], [/이불|자는|잠|졸린|꿀잠|누운/, '💤'],
   [/달리|뛰는|뛰어|질주|급한/, '💨'], [/놀란|깜짝|헉/, '❗'], [/하트|사랑|뽀뽀|안긴|안아/, '❤️'], [/웃는|신난|행복|기쁜|춤/, '✨'],
-  [/부끄|수줍|발그레/, '☺️'], [/먹는|배고픈|냠/, '🍙'], [/인사|손 흔|안녕|하이/, '👋'], [/꾸벅|감사|고마|미안|죄송/, '🙇'],
+  [/부끄|수줍|발그레/, '☺️'], [/먹는|배고픈|냠/, '🍙'], [/꾸벅|감사|고마|미안|죄송/, '🙇'], [/인사|손 흔|안녕|하이/, '👋'],
   [/생각|궁금|갸웃/, '❓'], [/파이팅|화이팅|힘내/, '💪'], [/더운|땀/, '💦'], [/추운|덜덜/, '🥶'],
 ];
 const STK_KAO = [
@@ -533,7 +533,11 @@ function bubble(msg) {
   }
   if (msg.type === 'emoji') {
     const st = sticker(msg.text);
-    return `<div class="att emoji"><span class="emo ${st.kao ? 'kao' : ''}" aria-hidden="true"><b>${esc(st.main)}</b>${st.sub ? `<i>${esc(st.sub)}</i>` : ''}</span><p>${t || '이모티콘'}</p></div>`;
+    const src = !state.example && imgs.map.get('img:' + msg.id);
+    const pic = src ? `<span class="emo has"><img src="${src}" alt="${esc(msg.text || '이모티콘')}" /></span>`
+      : `<span class="emo ${st.kao ? 'kao' : ''}" aria-hidden="true"><b>${esc(st.main)}</b>${st.sub ? `<i>${esc(st.sub)}</i>` : ''}</span>`;
+    const tools = E ? `<div class="att-tools"><label class="att-up"><input type="file" accept="image/*" hidden data-img="img:${msg.id}" data-raw="1" />${src ? '바꾸기' : '이미지 넣기'}</label>${src ? `<button type="button" class="att-del" data-del="img:${msg.id}">빼기</button>` : ''}</div>` : '';
+    return `<div class="att emoji">${pic}${tools}<p>${t || '이모티콘'}</p></div>`;
   }
   if (msg.type === 'money') return `<div class="att money"><p class="mt">송금</p><p class="mv">${t}</p><p class="mf">받기 완료</p></div>`;
   if (msg.type === 'call') return `<div class="bub call"><span>${ICON.phone}</span>${t || '보이스톡'}</div>`;
@@ -677,7 +681,11 @@ async function onAppChange(e) {
   const t = e.target;
   if (!t.matches('[data-img]') || !t.files[0]) return;
   const key = t.dataset.img;
-  const url = await readImage(t.files[0], key.startsWith('av:') ? { max: 360, square: true } : { max: 1080 });
+  const file = t.files[0];
+  const keepRaw = t.dataset.raw && /^image\/(gif|png|webp)$/.test(file.type) && file.size <= 1.5 * 1024 * 1024;
+  const url = keepRaw
+    ? await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => res(null); fr.readAsDataURL(file); })
+    : await readImage(file, key.startsWith('av:') ? { max: 360, square: true } : t.dataset.raw ? { max: 360, png: true } : { max: 1080 });
   if (!url) { toast('사진을 읽지 못했어요.'); return; }
   if (!(await imgs.put(key, url))) toast('이 브라우저에 사진을 저장하지 못했어요. 지금 화면에서만 보여요.');
   renderApp(true);
@@ -990,7 +998,13 @@ async function init() {
   app.addEventListener('click', onAppClick);
   app.addEventListener('input', onAppInput);
   app.addEventListener('change', onAppChange);
-  app.addEventListener('focusout', (e) => { const el = e.target.closest && e.target.closest('.ed'); if (el) { clearTimeout(edTimer); saveEd(el); } });
+  app.addEventListener('focusout', (e) => {
+    const el = e.target.closest && e.target.closest('.ed');
+    if (!el) return;
+    clearTimeout(edTimer);
+    saveEd(el);
+    if (el.closest('.att.emoji')) renderApp(true);
+  });
   app.addEventListener('keydown', (e) => {
     const el = e.target.closest && e.target.closest('.ed');
     if (el && e.key === 'Escape') el.blur();

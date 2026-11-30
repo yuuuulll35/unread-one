@@ -110,7 +110,7 @@ export async function migrate(kinds) {
   return rec;
 }
 
-export async function readImage(file, { max = 1080, square = false } = {}) {
+export async function readImage(file, { max = 1080, square = false, png = false } = {}) {
   const url = URL.createObjectURL(file);
   const img = new Image();
   img.src = url;
@@ -129,10 +129,9 @@ export async function readImage(file, { max = 1080, square = false } = {}) {
     const k = Math.min(1, max / Math.max(w, h));
     c.width = Math.round(w * k);
     c.height = Math.round(h * k);
-    ctx.fillStyle = '#FFF';
-    ctx.fillRect(0, 0, c.width, c.height);
+    if (!png) { ctx.fillStyle = '#FFF'; ctx.fillRect(0, 0, c.width, c.height); }
     ctx.drawImage(img, 0, 0, c.width, c.height);
   }
   URL.revokeObjectURL(url);
-  return c.toDataURL('image/jpeg', 0.86);
+  return png ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.86);
 }
