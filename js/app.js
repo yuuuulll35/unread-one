@@ -351,6 +351,7 @@ const ICON = {
   chats: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4C7 4 3 7.1 3 11c0 2.3 1.4 4.3 3.6 5.6L6 20l3.8-2.2c.7.1 1.4.2 2.2.2 5 0 9-3.1 9-7s-4-7-9-7z"/></svg>',
   pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>',
   list: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+  save: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 19h14"/></svg>',
   link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
   exit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/></svg>',
   back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -604,7 +605,8 @@ function renderApp(keepScroll) {
       <button type="button" data-tab="chats" aria-pressed="${state.tab === 'chats'}" title="채팅">${ICON.chats}<span>채팅</span>${total ? `<b class="nb">${total > 99 ? '99+' : total}</b>` : ''}</button>
       <span class="rail-sp"></span>
       ${state.example ? '' : `<button type="button" data-act="edit" aria-pressed="${editing()}" title="메시지 고치기 · 사진 넣기">${ICON.pen}<span>${editing() ? '편집 끝' : '편집'}</span></button>`}
-      ${state.example ? '' : `<button type="button" data-act="share" title="공유 링크 복사">${ICON.link}<span>링크</span></button>`}
+      ${state.example ? '' : `<button type="button" data-act="share" title="공유 링크 복사 (글만)">${ICON.link}<span>링크</span></button>`}
+      ${state.example ? '' : `<button type="button" data-act="export" title="사진까지 파일로 저장">${ICON.save}<span>파일</span></button>`}
       ${state.example ? '' : `<button type="button" data-act="list" title="지금까지 본 기록">${ICON.list}<span>기록</span></button>`}
       <button type="button" data-act="setup" title="${state.example ? '예시 닫기' : '나가고 새로 시작'}">${ICON.exit}<span>${state.example ? '닫기' : '나가기'}</span></button>
     </nav>
@@ -686,6 +688,7 @@ function onAppClick(e) {
   else if (act === 'setup') goSetup();
   else if (act === 'list') goList();
   else if (act === 'share') share();
+  else if (act === 'export') exportFile();
   else if (act === 'edit') {
     state.edit = !state.edit;
     renderApp(true);
@@ -774,6 +777,44 @@ async function openApp(example) {
   showApp();
 }
 
+async function exportFile() {
+  if (!hasAny(state.parsed)) return;
+  await persist(true);
+  const data = { app: 'unread-one', v: 1, raw: { ...state.raw }, edits: { ...edits.map }, imgs: Object.fromEntries(imgs.map) };
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  const d = new Date();
+  const two = (n) => String(n).padStart(2, '0');
+  a.download = `unread-one-${d.getFullYear()}${two(d.getMonth() + 1)}${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}.json`;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 4000);
+  toast(`파일로 저장했어요 (${Math.max(1, Math.round(blob.size / 1024)).toLocaleString()}KB, 사진 ${imgs.map.size}장). 받은 사람은 기록에서 파일 불러오기로 열어요.`);
+}
+
+async function importFile(file) {
+  let data;
+  try { data = JSON.parse(await file.text()); } catch { data = null; }
+  if (!data || data.app !== 'unread-one' || !data.raw || !KINDS.some((k) => data.raw[k])) { toast('UNREAD ONE 파일이 아니에요.'); return; }
+  newSession();
+  for (const k of KINDS) state.raw[k] = typeof data.raw[k] === 'string' ? data.raw[k] : '';
+  edits.replace(data.edits);
+  reparse();
+  if (!hasAny(state.parsed)) { newSession(); toast('파일 안의 답을 읽지 못했어요.'); return; }
+  state.rid = records.newId();
+  state.created = Date.now();
+  await imgs.use(state.rid);
+  let saved = true;
+  for (const [k, v] of Object.entries(data.imgs || {})) {
+    if (/^(av|img):/.test(k) && typeof v === 'string' && v.startsWith('data:image/')) saved = (await imgs.put(k, v)) && saved;
+  }
+  if (!(await persist(true)) || !saved) toast('이 브라우저에서는 기록을 저장할 수 없어요. 지금 화면에서만 볼 수 있어요.');
+  else toast('파일을 불러왔어요. 기록에도 남았어요.');
+  openApp(false);
+}
+
 async function share() {
   if (!hasAny(state.parsed)) { toast('먼저 OOC 답을 넣어 주세요.'); return; }
   const payload = { v: 1, raw: {} };
@@ -781,7 +822,7 @@ async function share() {
   if (Object.keys(edits.map).length) payload.edits = edits.map;
   const url = location.href.split('#')[0] + '#r=' + (await encode(payload));
   const ok = await copyText(url);
-  toast(ok ? `공유 링크를 복사했어요 (${url.length.toLocaleString()}자). 사진은 담기지 않아요.` : '링크를 복사하지 못했어요.');
+  toast(ok ? `공유 링크를 복사했어요 (${url.length.toLocaleString()}자). 사진까지 보내려면 파일로 저장해요.` : '링크를 복사하지 못했어요.');
 }
 
 async function route() {
@@ -857,7 +898,7 @@ function renderList() {
       </section>`;
     }).join('');
   $('#list').innerHTML = `<div class="ls">
-    <header class="ls-h"><div class="su-brand"><span class="logo1" aria-hidden="true">1</span><h1>기록</h1></div><span class="ls-n">${state.recs.length ? `${state.recs.length}개 · ` : ''}이 브라우저에만 저장돼요</span><button type="button" class="su-open" data-act="new">새로 빼 오기</button></header>
+    <header class="ls-h"><div class="su-brand"><span class="logo1" aria-hidden="true">1</span><h1>기록</h1></div><span class="ls-n">${state.recs.length ? `${state.recs.length}개 · ` : ''}이 브라우저에만 저장돼요</span><label class="ls-imp">파일 불러오기<input type="file" accept=".json,application/json" hidden id="impFile" /></label><button type="button" class="su-open" data-act="new">새로 빼 오기</button></header>
     <div class="ls-b">${body}</div>
   </div>`;
 }
@@ -927,6 +968,7 @@ async function init() {
     toast('입력을 비웠어요. 저장된 기록은 그대로예요.');
   });
   $('#list').addEventListener('click', onListClick);
+  $('#list').addEventListener('change', (e) => { if (e.target.id === 'impFile' && e.target.files[0]) importFile(e.target.files[0]); });
   const app = $('#app');
   app.addEventListener('click', onAppClick);
   app.addEventListener('input', onAppInput);
