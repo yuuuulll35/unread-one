@@ -578,7 +578,7 @@ function profileOverlay(m) {
   if (!p) return '';
   const room = p.me ? m.rooms.find((r) => r.kind === 'self') : m.rooms.find((r) => (p.pc && r.pc) || (r.kind === 'dm' && r.person && r.person.name === p.name));
   return `<div class="ov" data-act="closeProfile"><div class="prof" role="dialog" aria-modal="true" aria-label="${esc(p.saved)} 프로필">
-    <button type="button" class="x" data-act="closeProfile" aria-label="닫기">×</button>
+    <button type="button" class="x" data-act="closeProfile" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
     ${avatar(m, p.name, 'huge')}
     <p class="pn">${esc(p.saved)}</p>
     ${p.saved !== p.name ? `<p class="pr">${esc(p.name)}</p>` : ''}
