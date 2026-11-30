@@ -85,7 +85,11 @@ function hash(s) {
   for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return h;
 }
-const AV_COLORS = ['#F4A6A0', '#9CC5A1', '#9EB8E8', '#F2C57C', '#C3A6E3', '#86C9C9', '#E8A9C9', '#B7B09C'];
+const AV_COLORS = ['#EE8C84', '#6FB3DE', '#F2B94F', '#A98BDA', '#7CC48C', '#EE97BE', '#4FBBAE', '#C49A72', '#8E9CF2', '#A9BD5E'];
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const near = (a, b) => { const x = rgb(a); const y = rgb(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) < 70; };
+const avColor = new Map();
+const colorFor = (name) => avColor.get(String(name).replace(/\s/g, '')) || AV_COLORS[hash(name) % AV_COLORS.length];
 
 function hexInk(hex) {
   const h = hex.replace('#', '');
@@ -175,6 +179,17 @@ function model() {
   });
   rooms.sort((a, b) => (b.pc - a.pc) || ((b.last ? b.last.at : 0) - (a.last ? a.last.at : 0)));
   const accent = /^#[0-9A-F]{6}$/i.test(prof.accent) ? prof.accent : '#F2C14E';
+  /* 프로필 색: 목록 순서대로 서로 다른 색을 돌려 쓴다. 내 색과 비슷한 색은 건너뛴다 */
+  const accent0 = /^#[0-9A-F]{6}$/i.test(prof.accent) ? prof.accent : '#F2C14E';
+  const pal = AV_COLORS.filter((c) => !near(c, accent0));
+  avColor.clear();
+  let ci = 0;
+  [...people.values()].forEach((v) => avColor.set(v.name.replace(/\s/g, ''), pal[ci++ % pal.length]));
+  rooms.forEach((r) => r.msgs.forEach((x) => {
+    if (!x.who || x.mine || findPerson(x.who)) return;
+    const k = String(x.who).replace(/\s/g, '');
+    if (!avColor.has(k)) avColor.set(k, pal[ci++ % pal.length]);
+  }));
   const list = [...people.values()].map((v) => {
     const key = v.name.replace(/\s/g, '');
     return { ...v, key, status: ed(`st:${key}`, v.status || ''), music: ed(`mu:${key}`, v.music || '') };
@@ -373,11 +388,11 @@ function avatar(m, r, cls = '') {
     const key = /결제|카드/.test(k) ? 'pay' : /간편|페이|송금/.test(k) ? 'won' : /배송|택배/.test(k) ? 'box' : /광고|혜택|쿠폰/.test(k) ? 'ad' : /고객|문의/.test(k) ? 'cs' : /예약|예매|인증|병원/.test(k) ? 'cal' : 'ad';
     return `<span class="av ch ch-${key} ${cls}" aria-hidden="true"><b>${esc([...r.name][0])}</b></span>`;
   }
-  if (r && typeof r === 'object' && r.kind === 'group') return `<span class="av grp ${cls}" aria-hidden="true">${r.members.slice(0, 4).map((n) => { const src = avImg(n); return src ? `<i><img src="${src}" alt="" /></i>` : `<i style="background:${AV_COLORS[hash(n) % AV_COLORS.length]}">${esc([...n][0] || '')}</i>`; }).join('')}</span>`;
+  if (r && typeof r === 'object' && r.kind === 'group') return `<span class="av grp ${cls}" aria-hidden="true">${r.members.slice(0, 4).map((n) => { const src = avImg(n); return src ? `<i><img src="${src}" alt="" /></i>` : `<i style="background:${n === m.me ? m.accent : colorFor((m.findPerson(n) || { name: n }).name)}">${esc([...n][0] || '')}</i>`; }).join('')}</span>`;
   const isSelf = r && typeof r === 'object' && r.kind === 'self';
   const name = isSelf ? m.me : typeof r === 'string' ? r : r ? (r.person ? r.person.name : r.name) : '';
   const src = avImg(name);
-  const style = isSelf || name === m.me ? `background:${m.accent};color:${hexInk(m.accent)}` : `background:${AV_COLORS[hash(name) % AV_COLORS.length]}`;
+  const style = isSelf || name === m.me ? `background:${m.accent};color:${hexInk(m.accent)}` : `background:${colorFor(name)}`;
   return `<span class="av ${cls}" style="${style}" aria-hidden="true">${src ? `<img src="${src}" alt="" />` : `<b>${esc([...name][0] || '?')}</b>`}</span>`;
 }
 
